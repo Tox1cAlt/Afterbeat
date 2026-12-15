@@ -1,0 +1,47 @@
+'use strict';
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+
+const on = (ch) => (cb) => { const h = (_e, d) => cb(d); ipcRenderer.on(ch, h); return () => ipcRenderer.removeListener(ch, h); };
+
+contextBridge.exposeInMainWorld('ab', {
+  init: () => ipcRenderer.invoke('init'),
+  onMedia: on('media'), onArt: on('art'), onPalette: on('palette'), onAudio: on('audio'),
+  onLyrics: on('lyrics'), onAlbums: on('albums'), onVideo: on('video'), onSettings: on('settings'),
+  onEnv: on('env'), onLocal: on('local'),
+  onCap: on('cap'), onQueue: on('queue'), onRecent: on('recent'), onLiked: on('liked'), onSpotify: on('spotify'),
+  onLocalPlay: on('local:play'), onLocalControl: on('local:control'),
+  control: (cmd, extra) => ipcRenderer.send('control', { cmd, ...(extra || {}) }),
+  setSource: (id) => ipcRenderer.send('source', id),
+  sendPalette: (p) => ipcRenderer.send('palette', p),
+  sendAudio: (a) => ipcRenderer.send('audio', a),
+  sendTrayImage: (d) => ipcRenderer.send('tray:image', d),
+  stageIgnore: (v) => ipcRenderer.send('stage:ignore', v),
+  stageFocus: () => ipcRenderer.send('stage:focus'),
+  setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
+  resetSettings: () => ipcRenderer.invoke('settings:reset'),
+  openSettings: (page) => ipcRenderer.send('settings:open', page),
+  onSettingsPage: on('settings:page'),
+  quit: () => ipcRenderer.send('app:quit'),
+  closeWindow: () => ipcRenderer.send('win:close'),
+  minimizeWindow: () => ipcRenderer.send('win:minimize'),
+  search: (q) => ipcRenderer.invoke('search', q),
+  spotifyLogin: (opts) => ipcRenderer.invoke('spotify:login', opts),
+  spotifyLogout: () => ipcRenderer.invoke('spotify:logout'),
+  spotifyStatus: () => ipcRenderer.invoke('spotify:status'),
+  playlists: () => ipcRenderer.invoke('spotify:playlists'),
+  playItem: (item) => ipcRenderer.invoke('play:item', item),
+  addToQueue: (uri) => ipcRenderer.invoke('queue:add', uri),
+  skipTo: (n) => ipcRenderer.invoke('queue:skipTo', n),
+  toggleLike: () => ipcRenderer.invoke('like:toggle'),
+  artistAlbums: (a) => ipcRenderer.invoke('artist:albums', a),
+  openInService: (item) => ipcRenderer.send('open:service', item),
+  setLyricsOffset: (ms) => ipcRenderer.invoke('lyrics:offset', ms),
+  pickFolder: () => ipcRenderer.invoke('pick:folder'),
+  scanLibrary: (f) => ipcRenderer.invoke('library:scan', f),
+  libraryAll: () => ipcRenderer.invoke('library:all'),
+  libraryCover: (f) => ipcRenderer.invoke('library:cover', f),
+  playLocal: (payload) => ipcRenderer.send('library:play', payload),
+  sendLocalState: (s) => ipcRenderer.send('local:state', s),
+  wallpaperBase: () => ipcRenderer.invoke('wallpaper:base'),
+  pathForFile: (f) => { try { return webUtils.getPathForFile(f); } catch { return null; } }
+});

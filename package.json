@@ -1,0 +1,55 @@
+{
+  "name": "afterbeat",
+  "productName": "Afterbeat",
+  "version": "1.0.0",
+  "description": "Music-reactive edge light, glass desktop player, synced lyrics and live wallpaper for Windows 11.",
+  "main": "src/main/main.js",
+  "author": "Mohammad",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "dist": "electron-builder --win nsis",
+    "pack": "electron-builder --win dir"
+  },
+  "dependencies": {
+    "@fontsource/big-shoulders-display": "^5.3.1",
+    "@fontsource/fraunces": "^5.3.1",
+    "@fontsource/funnel-display": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "music-metadata": "^11.0.0"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.mohammad.afterbeat",
+    "productName": "Afterbeat",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/main/helper.ps1"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "runAfterFinish": true
+    }
+  }
+}
